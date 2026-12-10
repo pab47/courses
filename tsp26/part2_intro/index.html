@@ -1,0 +1,1005 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A short self-paced introduction to the Traveling Salesperson Problem with OR-Tools, ending in a project on driving in Manhattan.">
+      
+      
+        <meta name="author" content="Pranav A. Bhounsule">
+      
+      
+        <link rel="canonical" href="https://pab47.github.io/courses/tsp26/part2_intro/">
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../part3_project/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Part 2: Introduction to TSP - Route Optimization</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#part-2-introduction-to-tsp" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Route Optimization" class="md-header__button md-logo" aria-label="Route Optimization" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Route Optimization
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Part 2: Introduction to TSP
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Route Optimization" class="md-nav__button md-logo" aria-label="Route Optimization" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Route Optimization
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 1: Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 2: Introduction to TSP
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 2: Introduction to TSP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-install-the-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Install the tools
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Install the tools">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visual-studio-code-free-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visual Studio Code (free editor)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#check-python-and-install-the-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check Python and install the packages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-run-the-or-tools-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Run the OR-Tools example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-what-problem-was-just-solved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. What problem was just solved?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. What problem was just solved?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#four-facts-you-will-use-in-the-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Four facts you will use in the project
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-practice-problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Practice problems
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Practice problems">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#problem-1-a-new-start-and-fewer-cities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem 1: A new start and fewer cities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#problem-2-one-way-streets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem 2: One-way streets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#problem-3-travel-time-and-rush-hour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem 3: Travel time and rush hour
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part3_project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 3: Project, Driving in Manhattan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-install-the-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Install the tools
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Install the tools">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Python
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visual-studio-code-free-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visual Studio Code (free editor)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#check-python-and-install-the-packages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check Python and install the packages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-run-the-or-tools-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Run the OR-Tools example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-what-problem-was-just-solved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. What problem was just solved?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. What problem was just solved?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#four-facts-you-will-use-in-the-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Four facts you will use in the project
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-practice-problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Practice problems
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Practice problems">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#problem-1-a-new-start-and-fewer-cities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem 1: A new start and fewer cities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#problem-2-one-way-streets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem 2: One-way streets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#problem-3-travel-time-and-rush-hour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problem 3: Travel time and rush hour
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="part-2-introduction-to-tsp">Part 2: Introduction to TSP<a class="headerlink" href="#part-2-introduction-to-tsp" title="Permanent link">&para;</a></h1>
+<p>In this part you install the tools, learn what the Traveling Salesperson Problem is, solve the standard OR-Tools example, and then work through three short practice problems. Each practice problem adds one idea you need for the Manhattan project in Part 3.</p>
+<h2 id="1-install-the-tools">1. Install the tools<a class="headerlink" href="#1-install-the-tools" title="Permanent link">&para;</a></h2>
+<h3 id="python">Python<a class="headerlink" href="#python" title="Permanent link">&para;</a></h3>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows</label><label for="__tabbed_1_2">Mac</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<ol>
+<li>Go to <a href="https://www.python.org/downloads/">python.org/downloads</a> and download the <strong>Python 3.13</strong> installer for Windows.</li>
+<li>
+<ul>
+<li>"Use admin privileges when installing py.exe"</li>
+<li>"Add python.exe to PATH"</li>
+</ul>
+<p>Run the installer. Before you click Install, <strong>check both boxes</strong> at the bottom of the first screen:</p>
+<p>The second box is what lets you type <code>python</code> in a terminal and have Windows find it. Do not skip it.</p>
+</li>
+<li>
+<p>Click <strong>Install Now</strong>, wait for it to finish, then close the installer.</p>
+</li>
+</ol>
+</div>
+<div class="tabbed-block">
+<ol>
+<li>Go to <a href="https://www.python.org/downloads/">python.org/downloads</a> and download the <strong>Python 3.13</strong> installer for macOS (the file ending in <code>.pkg</code>).</li>
+<li>Double-click the downloaded file. Click <strong>Continue</strong> through the screens, agree to the license, then click <strong>Install</strong> and type your Mac password if asked.</li>
+<li>When it finishes, close the installer. There is no PATH box to check; any terminal you open <em>after</em> installing will find Python. If you already had VS Code open, quit it and reopen it.</li>
+</ol>
+<p>If pip later reports a certificate error, open the <strong>Python 3.13</strong> folder inside your Applications folder and double-click <strong>Install Certificates.command</strong>, then try again.</p>
+</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Linux, and the <code>python</code> vs <code>python3</code> command</p>
+<p>Linux: Python is usually already installed, and you can check the version below. On Mac and Linux the command is <strong><code>python3</code></strong>; on Windows it is <strong><code>python</code></strong>. Every command below is shown for both, so use the tab that matches your computer. (The command name depends on the operating system, not on the Python version.)</p>
+</div>
+<h3 id="visual-studio-code-free-editor">Visual Studio Code (free editor)<a class="headerlink" href="#visual-studio-code-free-editor" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Download <strong>Visual Studio Code</strong> from <a href="https://code.visualstudio.com/">code.visualstudio.com</a> and install it. On Windows, run the installer. On a Mac, open the downloaded zip file and drag <strong>Visual Studio Code</strong> into your Applications folder.</li>
+<li>Open it. In the left bar choose <strong>Extensions</strong> (the four-squares icon), search for <strong>Python</strong> (published by Microsoft) and click Install. It adds code highlighting, error hints and a Run button.</li>
+<li>Open a terminal inside VS Code from the menu: <strong>Terminal, New Terminal</strong>. You will type all commands below there.</li>
+</ol>
+<h3 id="check-python-and-install-the-packages">Check Python and install the packages<a class="headerlink" href="#check-python-and-install-the-packages" title="Permanent link">&para;</a></h3>
+<p>In the VS Code terminal, type each line and press Enter:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Windows</label><label for="__tabbed_2_2">Mac / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python --version
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python3 --version
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>It should print <code>Python 3.13.x</code>. Then:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Windows</label><label for="__tabbed_3_2">Mac / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python -m pip install --upgrade pip
+python -m pip install ortools networkx numpy matplotlib
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python3 -m pip install --upgrade pip
+python3 -m pip install ortools networkx numpy matplotlib
+</code></pre></div>
+</div>
+</div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">If pip says 'No matching distribution found'</p>
+<p>Your Python is probably newer than OR-Tools supports. Install Python 3.13 from python.org (step 1 above) and repeat.</p>
+</div>
+<h2 id="2-run-the-or-tools-example">2. Run the OR-Tools example<a class="headerlink" href="#2-run-the-or-tools-example" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Make a folder for the course, for example <code>tsp26</code>, and download these files into it:<ul>
+<li><a download="download" href="../files/tsp_example.py">tsp_example.py</a> – the 13-city example</li>
+<li><a download="download" href="../files/tsp_solver.py">tsp_solver.py</a> – a small helper used in the practice problems</li>
+<li><a download="download" href="../files/manhattan_grid.py">manhattan_grid.py</a> and <a download="download" href="../files/plot_map.py">plot_map.py</a> – the map and drawing helpers, used from Problem 2 on</li>
+</ul>
+</li>
+<li>In VS Code choose <strong>File, Open Folder</strong> and open <code>tsp26</code>.</li>
+<li>Open <code>tsp_example.py</code>, then in the terminal type:</li>
+</ol>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Windows</label><label for="__tabbed_4_2">Mac / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python tsp_example.py
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python3 tsp_example.py
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>You should see:</p>
+<div class="highlight"><pre><span></span><code>Total distance: 7293 miles
+Route: New York -&gt; Boston -&gt; Chicago -&gt; Minneapolis -&gt; Denver -&gt; Salt Lake City -&gt; Seattle -&gt; San Francisco -&gt; Los Angeles -&gt; Phoenix -&gt; Houston -&gt; Dallas -&gt; St. Louis -&gt; New York
+</code></pre></div>
+<p>If you do, everything is installed correctly.</p>
+<h2 id="3-what-problem-was-just-solved">3. What problem was just solved?<a class="headerlink" href="#3-what-problem-was-just-solved" title="Permanent link">&para;</a></h2>
+<p>A salesperson starts in New York, must visit 12 other US cities once each, and return home. Which order gives the shortest total distance?</p>
+<ul>
+<li><strong>Stops.</strong> The 13 cities, numbered 0 to 12. City 0 (New York) is the start and end, called the <em>depot</em>.</li>
+<li><strong>Cost matrix.</strong> A table <code>D</code> where <code>D[i][j]</code> is the distance from city <code>i</code> to city <code>j</code>. This table is the only thing OR-Tools needs to know about your world.</li>
+<li><strong>Tour.</strong> An order that visits every stop once and returns to the start. Its cost is the sum of the costs of its legs.</li>
+<li><strong>Goal.</strong> Find the tour with the smallest total cost.</li>
+</ul>
+<p>With 13 cities there are about 479 million possible tours, and the number explodes as stops are added. OR-Tools does not try them all. It builds a good tour quickly and then improves it with local search. Read the official explanation next, side by side with <code>tsp_example.py</code>; the numbered comments in the file follow the same steps:</p>
+<p><strong><a href="https://developers.google.com/optimization/routing/tsp">OR-Tools: The Traveling Salesperson Problem</a></strong></p>
+<p>For background on the problem itself, see the <a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Wikipedia article on the TSP</a>.</p>
+<h3 id="four-facts-you-will-use-in-the-project">Four facts you will use in the project<a class="headerlink" href="#four-facts-you-will-use-in-the-project" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>OR-Tools works with whole numbers.</strong> Round costs to integers (for example, travel time in seconds). The helper <code>solve_tsp</code> in <code>tsp_solver.py</code> does that for you.</li>
+<li><strong>Costs can be asymmetric.</strong> <code>D[i][j]</code> and <code>D[j][i]</code> are separate cells. Put the true cost of each direction in its own cell; the code needs no change. You do <em>not</em> need a huge penalty for a one-way street, because going the long way round is just a longer, finite cost.</li>
+<li><strong>To visit fewer places, build a smaller matrix.</strong> Keep only the rows and columns of the stops you want. Setting a distance to "infinity" does not remove a stop; the solver still has to visit it.</li>
+<li><strong>The cost you put in is the cost that gets minimized.</strong> Distance in, shortest-distance tour out. Time in, fastest tour out.</li>
+</ol>
+<h2 id="4-practice-problems">4. Practice problems<a class="headerlink" href="#4-practice-problems" title="Permanent link">&para;</a></h2>
+<p>Do these in order. Each one is short, and each one is a small version of something you will do in Part 3.</p>
+<h3 id="problem-1-a-new-start-and-fewer-cities">Problem 1: A new start and fewer cities<a class="headerlink" href="#problem-1-a-new-start-and-fewer-cities" title="Permanent link">&para;</a></h3>
+<p><em>New idea: building a smaller cost matrix.</em></p>
+<p>Use the 13-city data in <code>tsp_example.py</code>. A truck starts and ends in <strong>Chicago</strong> and must visit only <strong>Denver, Dallas, Houston, Phoenix, Los Angeles and St. Louis</strong>.</p>
+<ol>
+<li>Build a 7 by 7 matrix containing only those cities, with Chicago in row 0.</li>
+<li>Solve it with <code>solve_tsp</code> and print the route using city <em>names</em>, and the total distance.</li>
+<li>Add <strong>Seattle</strong> to the list and solve again. How much longer is the tour? Did the order of the other cities change?</li>
+</ol>
+<p>Starter code:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">tsp_example</span><span class="w"> </span><span class="kn">import</span> <span class="n">CITIES</span><span class="p">,</span> <span class="n">DISTANCE_MATRIX</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsp_solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_tsp</span>
+
+<span class="n">keep</span> <span class="o">=</span> <span class="p">[</span><span class="n">CITIES</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"Chicago"</span><span class="p">,</span> <span class="s2">"Denver"</span><span class="p">]]</span>      <span class="c1"># TODO: add the other cities</span>
+<span class="n">D</span> <span class="o">=</span> <span class="p">[[</span><span class="n">DISTANCE_MATRIX</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">keep</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">keep</span><span class="p">]</span>     <span class="c1"># the smaller matrix</span>
+<span class="n">order</span><span class="p">,</span> <span class="n">cost</span> <span class="o">=</span> <span class="n">solve_tsp</span><span class="p">(</span><span class="n">D</span><span class="p">)</span>
+<span class="c1"># TODO: print the route as city names (hint: CITIES[keep[k]]) and the cost</span>
+</code></pre></div>
+<details class="success">
+<summary>Check your answer</summary>
+<ul>
+<li>The 7-city tour is <strong>4159 miles</strong>: Chicago, St. Louis, Dallas, Houston, Phoenix, Los Angeles, Denver, back to Chicago. The same tour in the opposite direction is just as good, because this matrix is symmetric, so you may see it reversed.</li>
+<li>With Seattle added the tour is <strong>5308 miles</strong>, which is <strong>1149 miles longer</strong>. The other cities stay in the same order, and Seattle slots in between Los Angeles and Denver.</li>
+</ul>
+</details>
+<h3 id="problem-2-one-way-streets">Problem 2: One-way streets<a class="headerlink" href="#problem-2-one-way-streets" title="Permanent link">&para;</a></h3>
+<p><em>New idea: asymmetric costs from a street map.</em></p>
+<p>Here is a small piece of Manhattan, 30th to 42nd Street and 7th Avenue to 3rd Avenue. Roads are colored by type: <strong>blue</strong> one-way avenues (arrows show direction), <strong>purple</strong> two-way avenues, <strong>orange</strong> one-way streets and <strong>red</strong> two-way streets. Avenues run along the long direction of the map, and streets cross them.</p>
+<p><img alt="The practice window with intersections labeled" src="../img/window_map.png" /></p>
+<p>A courier starts at 3rd Ave and 35th St and must visit six other intersections:</p>
+<table>
+<thead>
+<tr>
+<th>Stop</th>
+<th>Intersection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 (start and end)</td>
+<td>3rd Ave &amp; 35th St</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Park Ave &amp; 39th St</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3rd Ave &amp; 41st St</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5th Ave &amp; 39th St</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5th Ave &amp; 40th St</td>
+</tr>
+<tr>
+<td>5</td>
+<td>6th Ave &amp; 42nd St</td>
+</tr>
+<tr>
+<td>6</td>
+<td>7th Ave &amp; 39th St</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Build the distance matrix using <code>travel_matrix</code> (shortest driving distance that respects one-way roads). Print <code>D[0][1]</code> and <code>D[1][0]</code>. Are they equal? Why not?</li>
+<li>Solve for the shortest tour and draw it with <code>plot_tour</code>.</li>
+<li>Now pretend every road is two-way (<code>all_two_way=True</code> in <code>build_graph</code>) and solve again. Then drive <em>that</em> visiting order using the real one-way matrix, with <code>tour_cost(order_two_way, D)</code>. How much longer is it than the true best tour? This is the price of ignoring one-way streets.</li>
+</ol>
+<p>Starter code:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">manhattan_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_graph</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">travel_matrix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">plot_map</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_tour</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tsp_solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_tsp</span><span class="p">,</span> <span class="n">tour_cost</span>
+
+<span class="n">WINDOW</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">streets</span><span class="o">=</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">42</span><span class="p">),</span>
+              <span class="n">avenues</span><span class="o">=</span><span class="p">[</span><span class="s2">"7th"</span><span class="p">,</span> <span class="s2">"6th"</span><span class="p">,</span> <span class="s2">"5th"</span><span class="p">,</span> <span class="s2">"Madison"</span><span class="p">,</span> <span class="s2">"Park"</span><span class="p">,</span> <span class="s2">"Lexington"</span><span class="p">,</span> <span class="s2">"3rd"</span><span class="p">])</span>
+<span class="n">STOPS</span> <span class="o">=</span> <span class="p">[</span><span class="n">node</span><span class="p">(</span><span class="s2">"3rd"</span><span class="p">,</span> <span class="mi">35</span><span class="p">),</span> <span class="n">node</span><span class="p">(</span><span class="s2">"Park"</span><span class="p">,</span> <span class="mi">39</span><span class="p">)]</span>        <span class="c1"># TODO: add the other five stops</span>
+
+<span class="n">G</span> <span class="o">=</span> <span class="n">build_graph</span><span class="p">(</span><span class="o">**</span><span class="n">WINDOW</span><span class="p">)</span>                           <span class="c1"># real one-way rules</span>
+<span class="n">D</span> <span class="o">=</span> <span class="n">travel_matrix</span><span class="p">(</span><span class="n">G</span><span class="p">,</span> <span class="n">STOPS</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="s2">"length_m"</span><span class="p">)</span>      <span class="c1"># meters</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">D</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">D</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+<span class="c1"># TODO: solve, then plot:</span>
+<span class="c1"># order, cost = solve_tsp(D)</span>
+<span class="c1"># plot_tour(G, STOPS, order, weight="length_m", title=f"{cost} m")</span>
+<span class="c1"># plt.show()</span>
+</code></pre></div>
+<details class="success">
+<summary>Check your answer</summary>
+<p>Stops are numbered 0 to 6 as in the table.</p>
+<ul>
+<li><code>D[0][1]</code> is <strong>860 m</strong> and <code>D[1][0]</code> is <strong>1020 m</strong>. They differ because a one-way street blocks the direct way back, so the return trip takes a longer path.</li>
+<li>The best tour is <strong>5000 m</strong>: stops 0 → 2 → 1 → 3 → 6 → 5 → 4 → back to 0.</li>
+<li>If every road were two-way, the best tour would look shorter (<strong>4520 m</strong>), with a different order: 0 → 1 → 3 → 4 → 6 → 5 → 2. Driving <em>that</em> order on the real one-way map takes <strong>6080 m</strong>, which is <strong>1080 m (about 22%) longer</strong> than the true best tour.</li>
+<li>Different stop orders with the same total are possible; check that your total distance matches.</li>
+</ul>
+</details>
+<h3 id="problem-3-travel-time-and-rush-hour">Problem 3: Travel time and rush hour<a class="headerlink" href="#problem-3-travel-time-and-rush-hour" title="Permanent link">&para;</a></h3>
+<p><em>New idea: changing the costs changes the best plan.</em></p>
+<p>Use the same six stops and the same map piece. Now cost means <strong>seconds</strong>, not meters.</p>
+<ol>
+<li>Build the map with speeds: avenues 30 km/h and streets 15 km/h
+   (<code>build_graph(avenue_kmh=30, street_kmh=15, **WINDOW)</code>), build a <em>time</em> matrix with <code>weight="time_s"</code>, and find the fastest tour. This is the <strong>off-peak plan</strong>.</li>
+<li>
+<p>Now add rush hour: Midtown (34th to 59th Street, between 6th and Lexington Avenues) is three times slower:</p>
+<div class="highlight"><pre><span></span><code><span class="n">ZONE</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">streets</span><span class="o">=</span><span class="p">(</span><span class="mi">34</span><span class="p">,</span> <span class="mi">59</span><span class="p">),</span> <span class="n">avenues</span><span class="o">=</span><span class="p">(</span><span class="s2">"6th"</span><span class="p">,</span> <span class="s2">"Lexington"</span><span class="p">),</span> <span class="n">factor</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
+<span class="n">G_rush</span> <span class="o">=</span> <span class="n">build_graph</span><span class="p">(</span><span class="n">avenue_kmh</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">street_kmh</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">slow_zone</span><span class="o">=</span><span class="n">ZONE</span><span class="p">,</span> <span class="o">**</span><span class="n">WINDOW</span><span class="p">)</span>
+</code></pre></div>
+<p>Find the fastest tour on this map. This is the <strong>rush-hour plan</strong>.
+3. Compare the two plans. Do they visit the stops in a different order? Then compute the <strong>cost of ignoring rush hour</strong>: drive the off-peak order using the rush-hour time matrix and subtract the best rush-hour time.
+4. Draw both tours side by side.</p>
+</li>
+</ol>
+<details class="success">
+<summary>Check your answer</summary>
+<p>Same stop numbering as Problem 2.</p>
+<ul>
+<li><strong>Off-peak plan:</strong> <strong>989 s</strong> (16.5 min), order 0 → 2 → 3 → 6 → 5 → 4 → 1 → back to 0.</li>
+<li><strong>Rush-hour plan:</strong> <strong>1739 s</strong> (29.0 min), order 0 → 2 → 1 → 4 → 3 → 5 → 6 → back to 0. It is a different visiting order.</li>
+<li><strong>Off-peak order driven in rush hour:</strong> <strong>2205 s</strong> (36.8 min).</li>
+<li><strong>Cost of ignoring rush hour:</strong> 2205 − 1739 = <strong>466 s</strong> (7.8 min), about 27% more than the rush-hour plan.</li>
+</ul>
+</details>
+<div class="admonition tip">
+<p class="admonition-title">What you should be thinking about</p>
+<p>Planning with the wrong traffic assumptions costs you real minutes. In Part 3 you will measure that cost on the whole of Manhattan and explore what you can do about it.</p>
+</div>
+<p><a class="md-button" href="../part3_project/">Continue to Part 3: Project</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Part 1: Overview">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Part 1: Overview
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../part3_project/" class="md-footer__link md-footer__link--next" aria-label="Next: Part 3: Project, Driving in Manhattan">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Part 3: Project, Driving in Manhattan
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.footer", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
