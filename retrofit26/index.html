@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrofit a STEM RC Car Kit with an ESP32-CAM</title>
+<meta name="description" content="Turn a $15-20 wooden RC car kit into a WiFi-controlled, camera-equipped, self-driving car with about $20 of core ESP32 electronics. Breadboard, protoboard and PCB challenge.">
+<style>
+  :root {
+    --ink: #1b1f24;
+    --quiet: #5b6370;
+    --rule: #e1e4e8;
+    --edge: #8a919b;
+    --accent: #1f6fd1;
+    --tint: #eef4fc;
+    --warn: #fff7e6;
+    --code-bg: #f5f6f8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #fff;
+  }
+  header.hero { background: var(--tint); border-bottom: 1px solid var(--rule); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+  header.hero .wrap { padding-top: 40px; padding-bottom: 32px; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 12px; }
+  .lead { font-size: 1.15rem; color: var(--quiet); margin: 0; }
+  nav { position: sticky; top: 0; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--rule); z-index: 5; }
+  nav .wrap { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-top: 10px; padding-bottom: 10px; font-size: .9rem; }
+  nav a { color: var(--accent); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  main { padding-bottom: 60px; }
+  h2 { font-size: 1.6rem; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--rule); scroll-margin-top: 56px; }
+  h3 { font-size: 1.2rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: var(--accent); }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); display: block; }
+  figcaption { font-size: .9rem; color: var(--quiet); margin-top: 6px; }
+  .pair { display: grid; grid-template-columns: 1fr; gap: 0 20px; }
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  th { background: #f7f8fa; font-weight: 600; white-space: nowrap; }
+  td:first-child { font-weight: 500; }
+  pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  .note { background: var(--warn); border: 1px solid #f0d9a8; border-radius: 8px; padding: 12px 16px; margin: 20px 0; }
+  .callout { background: var(--tint); border-left: 4px solid var(--accent); border-radius: 4px; padding: 10px 16px; margin: 20px 0; }
+  svg.diagram { width: 100%; height: auto; margin: 8px 0; }
+  footer { border-top: 1px solid var(--rule); color: var(--quiet); font-size: .9rem; padding: 20px 0 40px; }
+  @media (min-width: 760px) {
+    .pair { grid-template-columns: 1fr 1fr; }
+    body { font-size: 17.5px; }
+  }
+  @media (max-width: 759px) { nav { position: static; } }
+  @media print { nav { display: none; } h2 { break-after: avoid; } figure, table, pre { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Retrofit a STEM RC car kit with an ESP32-CAM</h1>
+    <p class="lead">A $15&ndash;20 wooden RC car kit plus about $20 of core ESP32 electronics becomes a WiFi-controlled car with a camera that can also drive itself. Students keep the kit's mechanics and replace the stock receiver board with their own electronics.</p>
+  </div>
+</header>
+
+<nav aria-label="Sections">
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#kit">The kit</a>
+    <a href="#car">Inside the car</a>
+    <a href="#remote">Inside the remote</a>
+    <a href="#design">Retrofit design</a>
+    <a href="#programming">Programming</a>
+    <a href="#challenge">Three levels</a>
+    <a href="#resources">Parts and problems</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>The kit used here is a Poraxy &ldquo;STEM kits&rdquo; wooden steering car, sold on <a href="https://a.co/d/09M21CMJ">Amazon</a>. Many near-identical kits exist, so the method carries over to any kit that has one steering servo and one drive motor.</p>
+  <p><strong>Engineering name:</strong> a controller retrofit, or &ldquo;brain transplant&rdquo;: the mechanical platform stays and the controller, sensing and software are replaced.</p>
+
+  <h3>Goals</h3>
+  <ul>
+    <li>Understand exactly how the stock car and remote work by identifying every part on both boards.</li>
+    <li>Replace the car's receiver board with an ESP32-CAM plus a motor driver.</li>
+    <li>Drive the car manually from a phone or laptop over WiFi, with live video.</li>
+    <li>Drive it autonomously from camera images (line or color following first, learned driving as a stretch).</li>
+    <li>Build it three times, each harder than the last: breadboard, protoboard, custom PCB.</li>
+  </ul>
+
+  <h3>Budget target</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Item</th><th>Approx. cost</th></tr></thead>
+    <tbody>
+      <tr><td>Wooden STEM car kit (chassis, servo, motor, wheels, remote)</td><td>$15&ndash;20</td></tr>
+      <tr><td>Core retrofit electronics: ESP32-CAM with programmer, motor driver, battery holder, capacitors</td><td>$16&ndash;23</td></tr>
+      <tr><td>Total per car, core build</td><td>$31&ndash;43</td></tr>
+      <tr><td>Extras for building all three levels: rechargeable cells, breadboard, perfboard, share of a PCB order</td><td>$19&ndash;26</td></tr>
+      <tr><td>Total per student, all three levels</td><td>$50&ndash;69</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Prices for the ESP32-CAM, motor driver and battery holder were checked against retailer listings on December 10, 2026; the extras are estimates. A soldering iron and a multimeter are not included.</p>
+</section>
+
+<section id="kit">
+  <h2>What is in the kit</h2>
+  <p>The kit is a rear-wheel-drive car with servo steering, built from numbered laser-cut plywood parts, screws, plastic steering parts and one purple control board. Only the control board gets replaced; everything else is reused.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Part</th><th>What it does</th><th>Retrofit note</th></tr></thead>
+    <tbody>
+      <tr><td>Laser-cut plywood chassis and body</td><td>Frame, deck for the electronics, front and rear sections; parts are numbered for assembly</td><td>Reused. The deck that held the stock board becomes the mounting area for the new board.</td></tr>
+      <tr><td>MG90S micro servo</td><td>Turns the steering; 3 wires: signal (yellow/orange), +V (red), ground (brown)</td><td>Reused. Its standard 3-pin plug fits breadboard header pins directly.</td></tr>
+      <tr><td>Steering linkage</td><td>Servo horn pushes a slotted wooden slider, which moves two tie arms and the white plastic steering knuckles on green bushings at the front axle</td><td>Reused. Calibrate servo travel so the linkage never binds.</td></tr>
+      <tr><td>Brushed DC drive motor</td><td>Silver can motor at the rear, geared to the rear axle; two wires soldered to lugs</td><td>Reused. Needs an H-bridge motor driver to run forward and backward.</td></tr>
+      <tr><td>Four wheels (black tires, red hubs)</td><td>Rear pair driven, front pair steered</td><td>Reused.</td></tr>
+      <tr><td>Battery holder and red rocker switch</td><td>Supplies the board, labelled 4.5 V on the PCB (likely 3 AA cells; confirm on your kit)</td><td>Reused or replaced, depending on the power plan below.</td></tr>
+      <tr><td>Purple control board</td><td>Receives the radio signal and drives the motor and servo</td><td><strong>Replaced</strong> by the ESP32 electronics.</td></tr>
+      <tr><td>Wireless remote (4 buttons, wooden case)</td><td>Forward, back, left, right; sends commands by radio</td><td>Replaced by phone/laptop control. Optional: reuse its case and buttons with a second ESP32.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Mechanical drive-train summary:</strong> one motor drives the rear wheels with no differential, and one servo steers the front wheels, so the car behaves like a small real car (car-like steering, not a spin-in-place robot). That matters for autonomy: a path-following controller must respect a minimum turning radius.</p>
+</section>
+
+<section id="car">
+  <h2>Inside the car: the receiver board</h2>
+  <p>The car's purple board is a radio receiver, a decoder and a motor driver on one small PCB, with a connector for each thing it controls. Figure 1b numbers each part; the table below says what it is and how sure we are.</p>
+
+  <figure>
+    <img src="images/car_outside.jpg" alt="The car seen from above with the cover on">
+    <figcaption>Figure 1a. The car from above with the cover on: steering servo and linkage at the front, drive motor at the rear.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/car_board_labeled.jpg" alt="The car's receiver board with numbered callouts">
+    <figcaption>Figure 1b. The same car with the cover removed, showing the receiver board.</figcaption>
+  </figure>
+
+  <p><strong>Signal path on the stock car:</strong> the remote sends a 2.4&nbsp;GHz radio packet, the receiver IC picks it up through the PCB antenna, a controller decodes which buttons are held, then (a) the motor driver powers the drive motor forward or backward through <strong>F/B OUT</strong>, and (b) the servo signal on <strong>S1</strong> moves the steering left, center or right.</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Part</th><th>What it does</th><th>Confidence</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Servo header, labelled S1 / V / G</td><td>Signal, +V and ground for the steering servo (yellow/orange = signal, red = +V, brown = ground)</td><td>High: wire colors and labels match</td></tr>
+      <tr><td>2</td><td>Meandered copper trace on the left edge</td><td>2.4&nbsp;GHz PCB antenna</td><td>High: same pattern as the remote's &ldquo;ANT&rdquo; trace</td></tr>
+      <tr><td>3</td><td>16-pin IC beside the antenna</td><td>Radio receiver</td><td>Medium: position next to the antenna and crystal</td></tr>
+      <tr><td>4</td><td>Small gold rectangle beside it</td><td>Crystal that sets the radio/controller clock</td><td>Medium</td></tr>
+      <tr><td>5</td><td>16-pin IC, centre of board, partly legible marking (&ldquo;188M&rdquo; and a logo)</td><td>Dual H-bridge motor driver feeding the two output connectors below it</td><td>Medium: sits directly above L/R OUT and F/B OUT; read the full marking with a phone macro lens</td></tr>
+      <tr><td>6</td><td>20-pin IC on the right</td><td>Main controller: decodes commands, drives the motor driver and makes the servo signal</td><td>Medium</td></tr>
+      <tr><td>7</td><td>Four solder pads labelled GND / SWC / VIN / RX</td><td>Programming or debug pads for the controller (SWC is typically a debug clock line)</td><td>Low: probe before assuming</td></tr>
+      <tr><td>8</td><td>Three 47&nbsp;&micro;F, 16&nbsp;V electrolytic capacitors</td><td>Smooth the supply against motor and servo noise</td><td>High</td></tr>
+      <tr><td>9</td><td>Small 3-pin surface-mount part, top left</td><td>Likely a voltage regulator for the logic</td><td>Low</td></tr>
+      <tr><td>10</td><td>Connector &ldquo;L/R OUT&rdquo;</td><td>Second motor output; <strong>left empty</strong> in this car because steering uses the servo</td><td>High: nothing is plugged in</td></tr>
+      <tr><td>11</td><td>Connector &ldquo;F/B OUT&rdquo;</td><td>Drive motor output; two white wires run to the rear motor</td><td>High</td></tr>
+      <tr><td>12</td><td>Connector &ldquo;DCIN 4.5V&rdquo;</td><td>Battery input through the red rocker switch</td><td>High</td></tr>
+      <tr><td>13</td><td>Four corner mounting screws</td><td>Hold the board to the wooden deck</td><td>High</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The silkscreen reads &ldquo;PROWER&rdquo;, a misspelling of POWER, which is a good example of why you verify a board instead of trusting its labels.</p>
+
+  <h3>Probe it before you remove it</h3>
+  <p>Students test each hypothesis on the working car first. Measure on the connector pins, never across the fine IC pins.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Test</th><th>Tool</th><th>What to expect</th></tr></thead>
+    <tbody>
+      <tr><td>Battery voltage at DCIN, switch on</td><td>Multimeter</td><td>About 4.5&nbsp;V; lower as the batteries age</td></tr>
+      <tr><td>Voltage at F/B OUT while holding forward, then back</td><td>Multimeter</td><td>Polarity flips; magnitude near battery voltage</td></tr>
+      <tr><td>Voltage at L/R OUT while pressing left and right</td><td>Multimeter</td><td>No output, confirming steering is servo-only</td></tr>
+      <tr><td>Signal at S1 with left, centre and right pressed</td><td>Oscilloscope or $10 logic analyzer</td><td>A repeating pulse about every 20&nbsp;ms (50&nbsp;Hz) whose width changes, typically 1&ndash;2&nbsp;ms; record the three widths</td></tr>
+      <tr><td>Battery current idle, driving, and with the wheels held</td><td>Multimeter in series</td><td>Sets the size of the new power supply; the stall current is the number that matters</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="remote">
+  <h2>Inside the remote</h2>
+  <p>The remote is four push buttons, one chip and an antenna: it turns which buttons are held into a 2.4&nbsp;GHz radio packet, and nothing more. Figure 2b numbers its parts.</p>
+
+  <figure>
+    <img src="images/remote_lid.jpg" alt="The remote with its lid on, buttons labelled forward, back, left and right">
+    <figcaption>Figure 2a. The remote with the lid on: forward and back on the left, left and right on the right.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/remote_board_labeled.jpg" alt="The remote's board with numbered callouts">
+    <figcaption>Figure 2b. The remote with the lid removed, showing its board; the red button is forward, green back, yellow left, blue right.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Part</th><th>What it does</th><th>Confidence</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Red button, silkscreen &ldquo;Forward&rdquo;</td><td>Drive forward while held</td><td>High</td></tr>
+      <tr><td>2</td><td>Green button, &ldquo;Backward&rdquo;</td><td>Drive backward while held</td><td>High</td></tr>
+      <tr><td>3</td><td>Yellow button, &ldquo;Turn Left&rdquo;</td><td>Steer left while held</td><td>High</td></tr>
+      <tr><td>4</td><td>Blue button, &ldquo;Turn Right&rdquo;</td><td>Steer right while held</td><td>High</td></tr>
+      <tr><td>5</td><td>Meandered trace labelled &ldquo;ANT&rdquo;</td><td>2.4&nbsp;GHz PCB antenna</td><td>High</td></tr>
+      <tr><td>6</td><td>16-pin IC in the centre</td><td>Scans the four buttons and encodes and transmits the radio packet</td><td>Medium: part number not legible in the photo</td></tr>
+      <tr><td>7</td><td>Two-pin connector &ldquo;DCIN 3V&rdquo; (V, G)</td><td>Battery input, so the remote runs on about 3&nbsp;V, likely two cells</td><td>High for the label; confirm the cells</td></tr>
+      <tr><td>8</td><td>Slide switch, ON / OFF</td><td>Power switch</td><td>High</td></tr>
+      <tr><td>9</td><td>LED labelled &ldquo;POWER&rdquo;</td><td>Shows the remote is on</td><td>High</td></tr>
+      <tr><td>10</td><td>LED labelled &ldquo;PAIRING&rdquo;</td><td>Shows radio link state with the car (likely blinks until paired)</td><td>Low: observe its behavior</td></tr>
+      <tr><td>11</td><td>Three corner mounting screws</td><td>Hold the board in the wooden case</td><td>High</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The number &ldquo;6&rdquo; engraved on the lid is probably a kit or pairing ID, which would let several cars run in one room. A classroom with many identical kits is a good chance to test that.</p>
+
+  <h3>What happens to the remote</h3>
+  <p>The stock radio link is proprietary, so the new ESP32 car cannot listen to it. Students pick one of three options.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Option</th><th>How</th><th>What students learn</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr><td>A. Retire it</td><td>Drive from a phone or laptop web page served by the car</td><td>WiFi, HTTP, a simple UI</td><td>Lowest; this is the default</td></tr>
+      <tr><td>B. Rebuild it</td><td>Remove the chip, wire the four buttons to a second ESP32 that sends commands to the car with ESP-NOW; reuse the wooden case</td><td>Peer-to-peer radio, button debouncing, low latency</td><td>Medium; recommended stretch goal</td></tr>
+      <tr><td>C. Keep it</td><td>Leave the stock pair as a second, independent car</td><td>Nothing new</td><td>None</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>For option B, a continuity test with a multimeter maps each button pad to the chip pin it pulls low. That is the same reverse-engineering skill used on the car board.</p>
+</section>
+
+<section id="design">
+  <h2>The retrofit design</h2>
+  <p>The new design needs three things the old board did: a controller with a radio, a motor driver, and clean power. An ESP32-CAM provides the controller, the WiFi radio and the camera in one $8&ndash;10 module, so no separate receiver is needed. Figure 3 shows the stock layout beside the new one.</p>
+
+  <figure>
+    <svg class="diagram" viewBox="0 0 760 340" role="img" aria-label="The ESP32-CAM replaces the receiver board while the servo and motor stay" font-size="13">
+      <defs>
+        <marker id="arch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a919b"/></marker>
+      </defs>
+      <text x="24" y="30" font-size="15" font-weight="600" fill="#1b1f24">The ESP32-CAM replaces the receiver board; servo and motor stay</text>
+      <text x="24" y="62" font-size="12" font-weight="600" fill="#5b6370">Stock car</text>
+      <line x1="24" x2="736" y1="176" y2="176" stroke="#e1e4e8"/>
+      <text x="24" y="206" font-size="12" font-weight="600" fill="#5b6370">Retrofit, over WiFi</text>
+
+      <g fill="none" stroke="#8a919b" stroke-width="1.25">
+        <path d="M168 112H238" marker-end="url(#arch-arrow)"/>
+        <path d="M422 112H519V86H616" marker-end="url(#arch-arrow)"/>
+        <path d="M422 112H519V138H616" marker-end="url(#arch-arrow)"/>
+        <path d="M168 250H238" marker-end="url(#arch-arrow)"/>
+        <path d="M238 274H168" marker-end="url(#arch-arrow)"/>
+        <path d="M422 240H616" marker-end="url(#arch-arrow)"/>
+        <path d="M422 290H466" marker-end="url(#arch-arrow)"/>
+        <path d="M576 290H616" marker-end="url(#arch-arrow)"/>
+      </g>
+
+      <rect x="24" y="84" width="144" height="56" rx="8" fill="none" stroke="#8a919b" stroke-width="1.25"/>
+      <text x="96" y="110" text-anchor="middle" font-weight="600" fill="#1b1f24">Remote</text>
+      <text x="96" y="126" text-anchor="middle" font-size="11.5" fill="#5b6370">4 buttons</text>
+      <text x="203" y="102" text-anchor="middle" font-size="11.5" fill="#5b6370">2.4 GHz</text>
+
+      <rect x="238" y="84" width="184" height="56" rx="8" fill="none" stroke="#8a919b" stroke-width="1.25"/>
+      <text x="330" y="110" text-anchor="middle" font-weight="600" fill="#1b1f24">Receiver board</text>
+      <text x="330" y="126" text-anchor="middle" font-size="11.5" fill="#5b6370">radio, decoder, driver</text>
+
+      <rect x="616" y="66" width="120" height="40" rx="8" fill="none" stroke="#8a919b" stroke-width="1.25"/>
+      <text x="676" y="85" text-anchor="middle" font-weight="600" fill="#1b1f24">Servo</text>
+      <text x="676" y="100" text-anchor="middle" font-size="11.5" fill="#5b6370">steering</text>
+      <rect x="616" y="118" width="120" height="40" rx="8" fill="none" stroke="#8a919b" stroke-width="1.25"/>
+      <text x="676" y="142" text-anchor="middle" font-weight="600" fill="#1b1f24">Drive motor</text>
+
+      <rect x="24" y="234" width="144" height="56" rx="8" fill="none" stroke="#8a919b" stroke-width="1.25"/>
+      <text x="96" y="260" text-anchor="middle" font-weight="600" fill="#1b1f24">Phone or laptop</text>
+      <text x="96" y="276" text-anchor="middle" font-size="11.5" fill="#5b6370">web page, vision</text>
+      <text x="203" y="242" text-anchor="middle" font-size="11.5" fill="#5b6370">commands</text>
+      <text x="203" y="292" text-anchor="middle" font-size="11.5" fill="#5b6370">video</text>
+
+      <rect x="238" y="226" width="184" height="72" rx="8" fill="#1f6fd1" fill-opacity="0.12" stroke="#1f6fd1" stroke-width="2"/>
+      <text x="330" y="258" text-anchor="middle" font-weight="600" fill="#1b1f24">ESP32-CAM</text>
+      <text x="330" y="276" text-anchor="middle" font-size="11.5" fill="#5b6370">WiFi, camera, control</text>
+      <text x="519" y="232" text-anchor="middle" font-size="11.5" fill="#5b6370">servo signal</text>
+
+      <rect x="466" y="268" width="110" height="44" rx="8" fill="#1f6fd1" fill-opacity="0.12" stroke="#1f6fd1" stroke-width="2"/>
+      <text x="521" y="288" text-anchor="middle" font-weight="600" fill="#1b1f24">DRV8833</text>
+      <text x="521" y="304" text-anchor="middle" font-size="11.5" fill="#5b6370">motor driver</text>
+
+      <rect x="616" y="220" width="120" height="40" rx="8" fill="none" stroke="#8a919b" stroke-width="1.25"/>
+      <text x="676" y="239" text-anchor="middle" font-weight="600" fill="#1b1f24">Servo</text>
+      <text x="676" y="254" text-anchor="middle" font-size="11.5" fill="#5b6370">steering</text>
+      <rect x="616" y="270" width="120" height="40" rx="8" fill="none" stroke="#8a919b" stroke-width="1.25"/>
+      <text x="676" y="294" text-anchor="middle" font-weight="600" fill="#1b1f24">Drive motor</text>
+
+      <text x="24" y="330" font-size="11.5" fill="#5b6370">Highlighted boxes are the new electronics; the servo and drive motor are reused.</text>
+    </svg>
+    <figcaption>Figure 3. Stock car versus retrofit. The phone or laptop now does the job of the remote, and also receives the camera video the stock car never had.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Block</th><th>Part</th><th>Why this part</th></tr></thead>
+    <tbody>
+      <tr><td>Brain, radio, camera</td><td>ESP32-CAM (AI-Thinker) with OV2640 camera, 4&nbsp;MB PSRAM</td><td>WiFi, a camera and enough speed for small images in one board</td></tr>
+      <tr><td>USB programmer</td><td>ESP32-CAM-MB piggyback board (the ESP32-CAM has no USB port)</td><td>Plug-in upload and serial monitor, about $2</td></tr>
+      <tr><td>Motor driver</td><td>DRV8833 dual H-bridge module (alternative: L9110S)</td><td>Works from 2.7&ndash;10.8&nbsp;V with low voltage drop; an L298N would waste about 2&nbsp;V of a 4.5&nbsp;V pack</td></tr>
+      <tr><td>Steering</td><td>The kit's MG90S servo</td><td>Already fitted; 50&nbsp;Hz PWM signal</td></tr>
+      <tr><td>Drive</td><td>The kit's brushed DC motor</td><td>Already fitted</td></tr>
+      <tr><td>Power</td><td>4&nbsp;&times;&nbsp;AA NiMH holder (4.8&nbsp;V) or the stock pack plus a 5&nbsp;V boost module</td><td>See power notes below</td></tr>
+      <tr><td>Capacitors</td><td>470&ndash;1000&nbsp;&micro;F on the servo/motor supply, 100&nbsp;&micro;F near the ESP32-CAM 5&nbsp;V pin</td><td>Servo and motor surges otherwise reset the ESP32</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Is a second microcontroller needed?</h3>
+  <p>No. One ESP32-CAM can read the camera, run the WiFi server, and drive the servo and motor. The cost is that GPIO pins are scarce: the camera uses most of them, and GPIO0, 2, 12 and 15 are boot-strapping pins that can stop the board booting if a circuit pulls them the wrong way. This design uses only GPIO13, 14 and 15 (listed below), keeping 2, 4 and 12 free.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Architecture</th><th>Boards</th><th>Use it when</th></tr></thead>
+    <tbody>
+      <tr><td>One board (default)</td><td>ESP32-CAM only</td><td>Driving, streaming and simple vision; cheapest</td></tr>
+      <tr><td>Two boards</td><td>ESP32-CAM streams video; a $5 ESP32 DevKit or Arduino drives the motors and reads sensors, linked by serial</td><td>You want distance sensors, encoders or more safety logic without pin juggling</td></tr>
+      <tr><td>Upgrade</td><td>ESP32-S3 board with camera (for example a Seeed XIAO ESP32S3 Sense, about $14)</td><td>You want more pins, faster processing and on-board vision</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Power</h3>
+  <p>The ESP32-CAM draws a few hundred milliamps in bursts when WiFi and the camera run, and the servo can pull several hundred more when it pushes the linkage. Weak power is the most common reason these builds reboot.</p>
+  <ul>
+    <li><strong>Bench stage:</strong> power the ESP32-CAM from a USB power bank through its programmer board, and power the motor driver and servo from the kit's AA pack. Join all grounds together.</li>
+    <li><strong>On the car:</strong> one 4&nbsp;&times;&nbsp;AA NiMH holder feeding the 5&nbsp;V rail, motor driver supply and servo directly, with the capacitors above. NiMH is rechargeable and safe for classroom use; fresh alkaline cells (about 6&nbsp;V) are too high for the servo.</li>
+    <li><strong>Not recommended for a first build:</strong> Li-ion or LiPo cells. They work well with a boost converter and a protection board, but need adult supervision for charging and handling.</li>
+  </ul>
+
+  <h3>Wiring</h3>
+  <p>Only three ESP32-CAM pins are used. All grounds must be common.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>From</th><th>To</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32-CAM GPIO13</td><td>Servo signal (yellow/orange wire)</td><td>50&nbsp;Hz PWM</td></tr>
+      <tr><td>Power rail +5&nbsp;V</td><td>Servo +V (red wire)</td><td>Add the 470&ndash;1000&nbsp;&micro;F capacitor here</td></tr>
+      <tr><td>Ground</td><td>Servo ground (brown wire)</td><td></td></tr>
+      <tr><td>ESP32-CAM GPIO14</td><td>DRV8833 AIN1</td><td>PWM for one direction</td></tr>
+      <tr><td>ESP32-CAM GPIO15</td><td>DRV8833 AIN2</td><td>PWM for the other direction</td></tr>
+      <tr><td>DRV8833 AOUT1, AOUT2</td><td>Drive motor wires</td><td>Swap the two wires if the car drives backward</td></tr>
+      <tr><td>Battery +</td><td>DRV8833 VM</td><td>Through the power switch</td></tr>
+      <tr><td>DRV8833 nSLEEP</td><td>3.3&nbsp;V (check whether your module already pulls it high)</td><td>Driver is off while this is low</td></tr>
+      <tr><td>Battery &minus;, ESP32-CAM GND, DRV8833 GND</td><td>Common ground</td><td>Without it nothing responds correctly</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>To remove the old board: label and photograph the three connectors first (servo header S1/V/G, F/B OUT, DCIN), unplug them, then take out the four corner screws. The drive motor's two wires end in a small JST connector; cut it off and strip the wires, or solder the wires to a matching header so it still plugs in.</p>
+</section>
+
+<section id="programming">
+  <h2>Programming the car</h2>
+  <p>Students work up through eight milestones, each with a pass/fail test, so a failure points to one subsystem. The tools are the Arduino IDE with Espressif's ESP32 board package, board set to &ldquo;AI Thinker ESP32-CAM&rdquo;. The ESP32-CAM-MB programmer uploads automatically; with a bare FTDI adapter, connect GPIO0 to ground while uploading, then remove it and reset.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Milestone</th><th>Done when</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Blink the on-board flash LED (GPIO4)</td><td>Upload works and the serial monitor prints at 115200 baud</td></tr>
+      <tr><td>2</td><td>Run the motor through the DRV8833</td><td>Car drives forward, then backward; record the lowest PWM duty at which the wheels turn (brushed motors stall at low duty)</td></tr>
+      <tr><td>3</td><td>Sweep and calibrate the servo</td><td>Front wheels reach left, centre and right without the linkage binding; write the three pulse widths into constants</td></tr>
+      <tr><td>4</td><td>Start a WiFi access point and serve a control page</td><td>A phone shows arrow buttons and the car responds</td></tr>
+      <tr><td>5</td><td>Add a stop-on-silence failsafe</td><td>Car stops within 300&nbsp;ms when the phone goes out of range or the page closes</td></tr>
+      <tr><td>6</td><td>Stream camera video (start from the CameraWebServer example)</td><td>Live image at about 320&times;240 on the phone while driving</td></tr>
+      <tr><td>7</td><td>Autonomy level 1: follow a line or color</td><td>Car follows a tape line for 3&nbsp;m without help</td></tr>
+      <tr><td>8</td><td>Autonomy level 2 (stretch): learned driving</td><td>Car completes a lap using a model trained on your own driving data</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>The core control function</h3>
+  <p>Every mode, manual or autonomous, ends in one function that takes a steering value and a throttle value from &minus;1 to 1. Keeping this single entry point means the web page, the line follower and the learned model are interchangeable. This is an outline; names for the PWM calls depend on your ESP32 Arduino core version (version 3 changed the LEDC PWM functions from version 2), so check the examples that ship with your install.</p>
+<pre><code>// Calibrate these on your car (milestones 2 and 3)
+const int   SERVO_CENTER_US = 1500;   // straight ahead
+const int   SERVO_RANGE_US  = 350;    // max left/right travel without binding
+const float MIN_DUTY        = 0.30;   // below this the motor stalls
+
+unsigned long lastCmdMs = 0;
+
+void drive(float steer, float throttle) {
+  steer    = constrain(steer,    -1.0, 1.0);
+  throttle = constrain(throttle, -1.0, 1.0);
+  setServoMicros(SERVO_CENTER_US + steer * SERVO_RANGE_US);
+
+  float duty = (throttle == 0) ? 0 : MIN_DUTY + (1 - MIN_DUTY) * fabs(throttle);
+  if (throttle &gt;= 0) { pwm(AIN1_PIN, duty); pwm(AIN2_PIN, 0); }
+  else               { pwm(AIN1_PIN, 0);    pwm(AIN2_PIN, duty); }
+  lastCmdMs = millis();
+}
+
+void loop() {
+  if (millis() - lastCmdMs &gt; 300) drive(0, 0);   // failsafe: stop on silence
+}</code></pre>
+
+  <h3>Camera and PWM pitfalls</h3>
+  <ul>
+    <li>The camera driver uses one PWM timer and channel to clock the sensor. If the servo or motor PWM lands on the same one, the image tears or the servo jitters. Assign the servo and motor channels explicitly and test video while the servo moves.</li>
+    <li>Do not use GPIO12 as an output at boot (it can stop the board starting) and do not use the SD card slot, because it shares pins with GPIO12, 13, 14 and 15.</li>
+    <li>A brownout message in the serial monitor means the power supply sagged. Fix power (capacitors, fresh NiMH cells) before debugging code.</li>
+  </ul>
+
+  <h3>Autonomy level 1: line or color following</h3>
+  <p>Both versions compute where the line sits in the image and steer toward it with a proportional controller: steer = Kp &times; error, where error is the line's horizontal offset from the image centre, scaled to &minus;1..1.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Version</th><th>Where the vision runs</th><th>Strength</th><th>Weakness</th></tr></thead>
+    <tbody>
+      <tr><td>Offboard</td><td>Laptop reads the video stream with OpenCV and sends steer/throttle back over WiFi</td><td>Easy to debug, full OpenCV and neural networks</td><td>Latency of about 100&ndash;200&nbsp;ms, so run slowly</td></tr>
+      <tr><td>Onboard</td><td>ESP32 grabs a small 160&times;120 grayscale frame, thresholds the bottom rows and finds the line centre</td><td>No laptop, no network latency</td><td>Fixed lighting and a simple scene only</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>A laptop-side starting point, assuming the car serves video at port 81 (as the CameraWebServer example does) and accepts a <code>/cmd</code> request you define:</p>
+<pre><code>import cv2, requests
+IP = "192.168.4.1"                       # the car's access-point address
+cap = cv2.VideoCapture(f"http://{IP}:81/stream")
+KP, SPEED = 1.2, 0.45
+while True:
+    ok, frame = cap.read()
+    if not ok: continue
+    h, w = frame.shape[:2]
+    roi = cv2.cvtColor(frame[int(h*0.6):], cv2.COLOR_BGR2GRAY)   # bottom 40%
+    _, mask = cv2.threshold(roi, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)  # dark line on light floor
+    m = cv2.moments(mask, binaryImage=True)
+    if m["m00"] &gt; 200:                    # line found
+        err = (m["m10"]/m["m00"] - w/2) / (w/2)
+        requests.get(f"http://{IP}/cmd", params={"s": KP*err, "t": SPEED}, timeout=0.2)
+    else:
+        requests.get(f"http://{IP}/cmd", params={"s": 0, "t": 0}, timeout=0.2)</code></pre>
+  <p>Because the car has car-like steering, expect the follower to overshoot tight corners. Students should tune Kp and speed, and the minimum turning radius is itself a good measurement to take.</p>
+
+  <h3>Autonomy level 2 (stretch): learned driving</h3>
+  <p>Drive the car by hand with the web page while the laptop saves each frame together with the steering value. Train a small convolutional network on those pairs (behavior cloning), then run it in the same laptop loop in place of the line follower. A further extension trains a policy in a simulator with reinforcement learning and compares it to the hand-tuned controller.</p>
+</section>
+
+<section id="challenge">
+  <h2>The three-level challenge</h2>
+  <p>Students build the same car three times, each version more permanent than the last: make it move, make it last, make it yours. Each level reruns the same milestones, so the code stays constant and only the hardware changes.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Level</th><th>Build</th><th>New skills</th><th>Pass test</th></tr></thead>
+    <tbody>
+      <tr><td>1. Breadboard (&ldquo;make it move&rdquo;)</td><td>ESP32-CAM-MB, DRV8833 module and capacitors on a solderless breadboard taped to the deck; servo plugged straight into header pins; motor wires on jumpers</td><td>Reading a pinout, wiring from a table, debugging with a multimeter</td><td>Milestones 1&ndash;6 pass: drive from a phone with live video</td></tr>
+      <tr><td>2. Protoboard (&ldquo;make it last&rdquo;)</td><td>Soldered perfboard with female headers for the ESP32-CAM and DRV8833, a servo header, motor and battery terminals, power switch and capacitors, screwed to the stock board's mounting holes</td><td>Soldering, layout planning, strain relief, finding intermittent connections</td><td>Ten minutes of driving over bumps with no reset or loose wire; line following passes</td></tr>
+      <tr><td>3. Custom PCB (&ldquo;make it yours&rdquo;)</td><td>A board designed in KiCad or EasyEDA, ordered from a PCB fab, assembled by hand</td><td>Schematics, footprints, design-rule checks, board bring-up</td><td>The same firmware runs unmodified; board fits the stock mounting holes</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Level 3 design brief</h3>
+  <p>The PCB replaces the stock purple board one-for-one, so the outline and mounting holes should match it. Measure the stock board's outline and four hole positions with calipers before starting.</p>
+  <ul>
+    <li><strong>Footprints:</strong> female headers for the ESP32-CAM, headers for the DRV8833 module (hand-solderable; the bare chip is a stretch goal), 3-pin servo header (signal, +V, ground), 2-pin motor terminal, battery connector, power switch.</li>
+    <li><strong>Power:</strong> reverse-polarity protection (a Schottky diode or P-channel MOSFET), a bulk capacitor footprint on the servo/motor rail, a 100&nbsp;&micro;F capacitor near the ESP32-CAM, a power LED with its resistor.</li>
+    <li><strong>Expansion header:</strong> 5&nbsp;V, 3.3&nbsp;V, ground, GPIO2 and GPIO12 for future sensors; add a 10&nbsp;k&Omega; pull-down on GPIO12 so it cannot stop the board booting.</li>
+    <li><strong>Test points</strong> on 5&nbsp;V, 3.3&nbsp;V and ground, and silkscreen labels for every connector and its polarity.</li>
+    <li><strong>Process:</strong> schematic, electrical-rule check, layout, design-rule check, Gerber files, order (small runs of 5 boards typically cost a few dollars plus shipping and take one to three weeks; check current quotes), then assemble.</li>
+  </ul>
+
+  <h3>Bring-up checklist for a new board</h3>
+  <ol>
+    <li>Before inserting any module, check for shorts between 5&nbsp;V and ground with a multimeter.</li>
+    <li>Power it with the modules out and measure each rail.</li>
+    <li>Insert the DRV8833, then the ESP32-CAM, one at a time.</li>
+    <li>Run milestones 1 to 6 in order; do not skip ahead.</li>
+    <li>Record anything the board got wrong and fix it in a revision, as real teams do.</li>
+  </ol>
+</section>
+
+<section id="resources">
+  <h2>Bill of materials, pitfalls and deliverables</h2>
+  <p>The core electronics (the first four rows) come to about $16&ndash;23 per car. The other rows add about $19&ndash;26 for a student who builds all three levels. The first three rows were checked against retailer listings on December 10, 2026; the rest are estimates, and all prices move, so recheck before ordering a class set. A soldering iron and a multimeter are not included.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Item</th><th>Qty</th><th>Approx. cost</th><th>Price status</th><th>Level</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32-CAM (AI-Thinker, OV2640) with ESP32-CAM-MB programmer</td><td>1</td><td>$12&ndash;16 on Amazon; about $8&ndash;11 from other sellers</td><td>Checked</td><td>1, 2, 3</td></tr>
+      <tr><td>DRV8833 motor driver module</td><td>1</td><td>$1&ndash;3 generic; $5&ndash;6 name-brand</td><td>Checked</td><td>1, 2, 3</td></tr>
+      <tr><td>4&nbsp;&times;&nbsp;AA battery holder with switch</td><td>1</td><td>$2&ndash;3</td><td>Checked</td><td>1, 2, 3</td></tr>
+      <tr><td>Electrolytic capacitors: 470&ndash;1000&nbsp;&micro;F and 100&nbsp;&micro;F</td><td>2</td><td>about $1</td><td>Estimate</td><td>1, 2, 3</td></tr>
+      <tr><td>Breadboard and jumper wires</td><td>1 set</td><td>$3&ndash;4</td><td>Estimate</td><td>1</td></tr>
+      <tr><td>Perfboard, female headers, screw terminals, hook-up wire</td><td>1 set</td><td>$3&ndash;4</td><td>Estimate</td><td>2</td></tr>
+      <tr><td>Custom PCB (5-board minimum order) plus parts</td><td>1</td><td>$5&ndash;10 per car, shared</td><td>Estimate</td><td>3</td></tr>
+      <tr><td>4&nbsp;&times;&nbsp;AA NiMH rechargeable cells</td><td>4</td><td>about $8, reusable</td><td>Estimate</td><td>1, 2, 3</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Common problems</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32-CAM reboots when the motor or servo starts</td><td>Supply voltage sags</td><td>Add the capacitors, use fresh cells, keep servo and motor current off the ESP32 regulator</td></tr>
+      <tr><td>Upload fails with &ldquo;Failed to connect&rdquo;</td><td>Not in download mode</td><td>Re-seat the ESP32-CAM on its programmer board, or ground GPIO0 while uploading</td></tr>
+      <tr><td>&ldquo;Camera init failed&rdquo;</td><td>Camera ribbon cable not locked in its connector</td><td>Power off, re-seat the cable and close the latch</td></tr>
+      <tr><td>Board will not boot after wiring</td><td>A strapping pin (GPIO0, 2, 12 or 15) is held the wrong way at boot</td><td>Disconnect that pin, reset, then reconnect</td></tr>
+      <tr><td>Servo buzzes at the end of travel</td><td>Linkage binds</td><td>Reduce SERVO_RANGE_US</td></tr>
+      <tr><td>Motor hums but does not turn at low speed</td><td>PWM duty below the stall threshold</td><td>Raise MIN_DUTY</td></tr>
+      <tr><td>Car drives backward when told forward</td><td>Motor wires reversed</td><td>Swap the two motor wires or the two pin assignments</td></tr>
+      <tr><td>Video lags or drops frames</td><td>Image too large or WiFi busy</td><td>Use 320&times;240, raise JPEG compression, keep other clients off the car's network</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Student deliverables</h3>
+  <ul>
+    <li><strong>Teardown notebook:</strong> annotated photos of both boards in the student's own words, with the probe measurements from the car section and a hypothesis for each unknown part.</li>
+    <li><strong>Level 1 demo:</strong> video of phone-controlled driving with live camera view, plus the wiring table filled in.</li>
+    <li><strong>Level 2 demo:</strong> the soldered car completing the ten-minute drive test.</li>
+    <li><strong>Level 3 package:</strong> schematic, board files, a photo of the assembled board, and a one-page design review listing what the board got wrong.</li>
+    <li><strong>Autonomy report:</strong> the line-following controller's Kp and speed settings, a plot or table of results, and one limitation the student found.</li>
+  </ul>
+
+  <div class="note">
+    <strong>Verify before ordering.</strong> Component figures on this page (the DRV8833 supply range, the ESP32-CAM pin sharing, the servo pulse range) come from general knowledge, not from datasheets opened while writing it, and the IC identifications on the two boards are inferred from photos. Check them against the manufacturers' datasheets and the probe measurements before committing to a design or placing a PCB order.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Teaching materials for the STEM car retrofit challenge. Photos are of the kit as received; the numbered callouts were added for teaching.</div>
+</footer>
+
+</body>
+</html>
