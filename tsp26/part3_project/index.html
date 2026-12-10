@@ -1,0 +1,767 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A short self-paced introduction to the Traveling Salesperson Problem with OR-Tools, ending in a project on driving in Manhattan.">
+      
+      
+        <meta name="author" content="Pranav A. Bhounsule">
+      
+      
+        <link rel="canonical" href="https://pab47.github.io/courses/tsp26/part3_project/">
+      
+      
+        <link rel="prev" href="../part2_intro/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Part 3: Project, Driving in Manhattan - Route Optimization</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="green" data-md-color-accent="green">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#part-3-project-driving-in-manhattan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Route Optimization" class="md-header__button md-logo" aria-label="Route Optimization" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Route Optimization
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Part 3: Project, Driving in Manhattan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Route Optimization" class="md-nav__button md-logo" aria-label="Route Optimization" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Route Optimization
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 1: Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2_intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 2: Introduction to TSP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 3: Project, Driving in Manhattan
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Part 3: Project, Driving in Manhattan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-get-the-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Get the files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-core-tasks-everyone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Core tasks (everyone)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-choose-one-flavor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Choose one flavor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Choose one flavor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flavor-a-rush-hour-analyst" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flavor A: Rush-hour analyst
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flavor-b-smart-courier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flavor B: Smart courier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flavor-c-time-versus-money" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flavor C: Time versus money
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-report-and-submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Report and submission
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-tips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Tips
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-get-the-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Get the files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-core-tasks-everyone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Core tasks (everyone)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-choose-one-flavor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Choose one flavor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Choose one flavor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flavor-a-rush-hour-analyst" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flavor A: Rush-hour analyst
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flavor-b-smart-courier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flavor B: Smart courier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flavor-c-time-versus-money" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Flavor C: Time versus money
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-report-and-submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Report and submission
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-tips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Tips
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="part-3-project-driving-in-manhattan">Part 3: Project, Driving in Manhattan<a class="headerlink" href="#part-3-project-driving-in-manhattan" title="Permanent link">&para;</a></h1>
+<p>A courier must visit a list of places in Manhattan and return to the start. The roads are one-way or two-way, avenues are faster than crosstown streets, and rush hour slows Midtown. You will plan the best tour under each assumption, compare them, and then take the project in one of three directions. Plan on about two weeks.</p>
+<h2 id="1-get-the-files">1. Get the files<a class="headerlink" href="#1-get-the-files" title="Permanent link">&para;</a></h2>
+<p>Download the project bundle and unzip it:</p>
+<p><strong><a download="download" href="../files/tsp26_project_files.zip">tsp26_project_files.zip</a></strong></p>
+<p>It contains <code>manhattan_grid.py</code> (the map), <code>plot_map.py</code> (drawing), <code>tsp_solver.py</code> (solver helper), <code>tsp_example.py</code> and <code>project_starter.py</code> (your starting point). Open the unzipped <code>tsp26</code> folder in VS Code, then in the terminal:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows</label><label for="__tabbed_1_2">Mac / Linux</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python project_starter.py
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>python3 project_starter.py
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>It plans a 12-stop tour in three scenarios, prints the visiting order and time for each, and saves <code>tours.png</code>. The packages from Part 2 are all you need.</p>
+<p><img alt="Example output of project_starter.py" src="../img/tours.png" /></p>
+<h2 id="2-the-map">2. The map<a class="headerlink" href="#2-the-map" title="Permanent link">&para;</a></h2>
+<p>The map is a <strong>stylized</strong> Manhattan, 14th to 59th Street and 11th Avenue to 1st Avenue, with 598 intersections. It is not real map data: it copies the features that matter for routing, namely avenues that run uptown or downtown, streets that alternate between eastbound and westbound, a few wide two-way crosstown streets (14th, 23rd, 34th, 42nd, 57th, 59th), and block sizes close to the real grid. Avenue directions are approximate.</p>
+<p><img alt="The full map, colored by road type" src="../img/full_map.png" /></p>
+<p>Colors: <strong>blue</strong> one-way avenue, <strong>purple</strong> two-way avenue, <strong>orange</strong> one-way street, <strong>red</strong> two-way street. Arrows show the allowed direction.</p>
+<p>Useful functions in <code>manhattan_grid.py</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build_graph(avenue_kmh, street_kmh, slow_zone=...)</code></td>
+<td>Makes the map. Speeds are in km/h. <code>slow_zone</code> slows a rectangle of the map for rush hour.</td>
+</tr>
+<tr>
+<td><code>node("5th", 42)</code></td>
+<td>The name of the intersection of 5th Ave and 42nd St.</td>
+</tr>
+<tr>
+<td><code>travel_matrix(G, stops, weight)</code></td>
+<td>Cost matrix between your stops. <code>weight="length_m"</code> is distance, <code>"time_s"</code> is time. Respects one-ways, so it is asymmetric.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-core-tasks-everyone">3. Core tasks (everyone)<a class="headerlink" href="#3-core-tasks-everyone" title="Permanent link">&para;</a></h2>
+<p>Use the 12 stops in <code>project_starter.py</code> (or choose your own, 10 to 15 of them).</p>
+<ol>
+<li><strong>Equal speed.</strong> Every road has the same speed. The best tour is the shortest-distance tour. Because of the one-ways, the cost matrix is still asymmetric.</li>
+<li><strong>Different speeds.</strong> Avenues 30 km/h, streets 15 km/h. Find the fastest tour. Does the visiting order change compared with task 1? Does the <em>time</em> change?</li>
+<li><strong>Rush hour.</strong> Add the slow zone to task 2. Find the fastest tour.</li>
+<li><strong>Compare.</strong> Show the three tours on maps and in a table (order, total time, total distance).</li>
+<li><strong>Cost of ignoring reality.</strong> Plan with the off-peak assumptions (task 2), then <em>drive</em> that order under rush-hour conditions, with <code>tour_cost(order_off_peak, D_rush)</code>. How much longer is it than the tour planned for rush hour? Repeat for several different sets of stops and the slowdown factor from 1 to 4 and report what you see. Be ready to find that the answer depends strongly on <em>where</em> the stops are.</li>
+</ol>
+<h2 id="4-choose-one-flavor">4. Choose one flavor<a class="headerlink" href="#4-choose-one-flavor" title="Permanent link">&para;</a></h2>
+<p>Pick one of these and build on the core.</p>
+<h3 id="flavor-a-rush-hour-analyst">Flavor A: Rush-hour analyst<a class="headerlink" href="#flavor-a-rush-hour-analyst" title="Permanent link">&para;</a></h3>
+<p><em>How much is planning for traffic worth?</em></p>
+<ul>
+<li>Run the cost-of-ignoring-reality comparison for at least 10 random stop sets, and for slowdown factors 1, 1.5, 2, 3, and 4.</li>
+<li>Plot cost of ignoring versus slowdown factor. Explain when it is large and when it is almost zero.</li>
+<li>Show a case where planning for rush hour changes the tour a lot, and a case where it barely matters.</li>
+</ul>
+<h3 id="flavor-b-smart-courier">Flavor B: Smart courier<a class="headerlink" href="#flavor-b-smart-courier" title="Permanent link">&para;</a></h3>
+<p><em>When should the courier leave, and which stops are worth the trouble?</em></p>
+<ul>
+<li><strong>Best departure time.</strong> Define four traffic levels with slowdown factors, for example morning rush 3.0, midday 1.2, evening rush 2.5 and night 1.0. Find the fastest tour at each and decide when to leave.</li>
+<li>
+<p><strong>Optional stops.</strong> Make stops 5 to 12 optional with a penalty for skipping them, using OR-Tools disjunctions:</p>
+<div class="highlight"><pre><span></span><code><span class="n">penalty</span> <span class="o">=</span> <span class="mi">600</span>          <span class="c1"># seconds you are willing to pay to skip a stop</span>
+<span class="k">for</span> <span class="n">node_number</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">routing</span><span class="o">.</span><span class="n">AddDisjunction</span><span class="p">([</span><span class="n">manager</span><span class="o">.</span><span class="n">NodeToIndex</span><span class="p">(</span><span class="n">node_number</span><span class="p">)],</span> <span class="n">penalty</span><span class="p">)</span>
+</code></pre></div>
+</li>
+</ul>
+<p>To use this, copy the solver steps from <code>tsp_solver.py</code> into your own script and add the lines above before solving. Study how the number of skipped stops changes as the penalty goes up.</p>
+<h3 id="flavor-c-time-versus-money">Flavor C: Time versus money<a class="headerlink" href="#flavor-c-time-versus-money" title="Permanent link">&para;</a></h3>
+<p><em>Is the fastest route always the cheapest?</em></p>
+<ul>
+<li>Add a <strong>toll</strong> to the map: charge a fixed dollar amount (state your assumption and why) for entering a zone, such as everything below 60th Street, or for crossing a chosen set of streets. Store it on the edges, for example <code>d["toll"] = 9.0</code>.</li>
+<li>Combine time and money into one cost, <code>cost = time_s + lam * toll</code>, build the matrix from that edge cost, and solve for many values of the weight <code>lam</code>.</li>
+<li>Plot total time against total toll for each tour. The curve shows the tradeoff, and the tours on its lower-left edge are the sensible choices (a <em>Pareto front</em>).</li>
+<li>Optional: use distance as a stand-in for fuel cost and add it as a third quantity.</li>
+</ul>
+<h2 id="5-report-and-submission">5. Report and submission<a class="headerlink" href="#5-report-and-submission" title="Permanent link">&para;</a></h2>
+<p>Write a short report (about 4 pages, PDF) containing:</p>
+<ol>
+<li>The problem, assumptions and speeds you used.</li>
+<li>The maps and the table from the core tasks, with the cost of ignoring reality.</li>
+<li>Your flavor: what you did, the figures, and what you conclude.</li>
+<li>What you would do next, and the limits of the model (it is a stylized map and not real traffic data).</li>
+</ol>
+<p>Email the report and your code folder (zipped) to <a href="mailto:pranav@uic.edu">pranav@uic.edu</a>.</p>
+<h2 id="6-tips">6. Tips<a class="headerlink" href="#6-tips" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Save your work and check results often. Small stop sets (6 to 8) are quick to debug before you go to 12.</li>
+<li>If a tour looks odd, plot it. <code>plot_tour</code> draws the real driving path, not straight lines, so you can see the one-way detours.</li>
+<li><code>solve_tsp(D, seconds=5)</code> gives the search more time. For 12 stops, 2 to 5 seconds is plenty.</li>
+<li>Ask an AI tool to explain error messages, but write your own plan first.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../part2_intro/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Part 2: Introduction to TSP">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Part 2: Introduction to TSP
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.footer", "content.code.copy", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
