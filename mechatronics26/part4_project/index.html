@@ -1,0 +1,856 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Four-part Arduino mechatronics course using the Elegoo UNO R4 WiFi Super Starter Kit - three labs and an animatronics project">
+      
+      
+        <meta name="author" content="Pranav A. Bhounsule">
+      
+      
+        <link rel="canonical" href="https://pab47.github.io/courses/mechatronics26/part4_project/">
+      
+      
+        <link rel="prev" href="../part3_sensors2/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>4. Project - Mechatronics with Arduino</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="yellow" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#part-4-project-interactive-animatronics-2-weeks" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Mechatronics with Arduino" class="md-header__button md-logo" aria-label="Mechatronics with Arduino" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Mechatronics with Arduino
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              4. Project
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../part1_arduino/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  1. Arduino
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../part2_sensors1/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  2. Sensors and Actuators I
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../part3_sensors2/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  3. Sensors and Actuators II
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  4. Project
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Mechatronics with Arduino" class="md-nav__button md-logo" aria-label="Mechatronics with Arduino" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Mechatronics with Arduino
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part1_arduino/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Arduino
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part2_sensors1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Sensors and Actuators I
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../part3_sensors2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Sensors and Actuators II
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Project
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Project
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#motivation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objective
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technical-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technical specifications
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Technical specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stretch-goal-send-data-over-wi-fi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stretch goal: send data over Wi-Fi
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#advice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Advice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#report-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Report (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Submission
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#motivation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Objective
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technical-specifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technical specifications
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Technical specifications">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#stretch-goal-send-data-over-wi-fi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stretch goal: send data over Wi-Fi
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#advice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Advice
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Plan
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#report-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Report (optional)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#submission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Submission
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="part-4-project-interactive-animatronics-2-weeks">Part 4: Project: Interactive Animatronics (2 weeks)<a class="headerlink" href="#part-4-project-interactive-animatronics-2-weeks" title="Permanent link">&para;</a></h1>
+<p><a href="../">Home</a> | <a href="../part1_arduino/">Part 1</a> | <a href="../part2_sensors1/">Part 2</a> | <a href="../part3_sensors2/">Part 3</a> | Part 4</p>
+<h2 id="motivation">Motivation<a class="headerlink" href="#motivation" title="Permanent link">&para;</a></h2>
+<p>The project is inspired by Disney's Hall of Presidents attraction, a stage show of audio-animatronic (robotic) figures, some of whom deliver a choreographed speech. A video of the attraction is <a href="https://youtu.be/KMn83d4tQp8?t=950">here</a> (starting at about 16 minutes).</p>
+<h2 id="objective">Objective<a class="headerlink" href="#objective" title="Permanent link">&para;</a></h2>
+<p>Build an animatronic face that interacts, in some limited way, with the user, using <strong>only the parts in your kit</strong>. Pick a well-known personality (an actor, athlete, or politician) and add humor: exaggerate a feature, change the voice, move the nose or ears or hair, or make the interaction funny. Keep it friendly: no foul language, and no imagery or gestures that are insulting or discriminating.</p>
+<p>By the end you will be able to:</p>
+<ol>
+<li>Design a mechatronic system.</li>
+<li>Select sensors and actuators.</li>
+<li>Interface sensors and actuators with a microcontroller.</li>
+<li>Program the microcontroller.</li>
+<li>Integrate them into a functional mechatronic system.</li>
+</ol>
+<h2 id="technical-specifications">Technical specifications<a class="headerlink" href="#technical-specifications" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Character.</strong> The animatronic must have the face of the personality (a printed or drawn face is fine). It should "say" at least one sentence of five or more words (see item 7).</li>
+<li><strong>Microcontroller.</strong> One UNO R4 WiFi.</li>
+<li><strong>Sensors.</strong> At least two <em>different</em> sensors from the kit. Different means based on different principles. For example, an ultrasonic and an infrared sensor both use a transmitter and a receiver, so together they count as one. Kit options: ultrasonic module, PIR motion sensor, photoresistor, tilt ball switch, joystick, membrane keypad, IR receiver, motion module, RFID, thermistor, DHT11 temperature/humidity.</li>
+<li><strong>Actuators.</strong> At least two moving parts, chosen from the kit's actuators:<ol>
+<li><strong>Moving mouth (required):</strong> the SG90 servo, moving like a person talking. Keep the motion in step with the speech as well as you can.</li>
+<li><strong>A second part:</strong> the 28BYJ-48 stepper (for example, turning an ear, an eye, or the hair) or the DC fan motor through the L293D (for example, a spinning propeller hat). Use the buzzers only for sound effects, not for the voice.</li>
+</ol>
+</li>
+<li><strong>Structure.</strong> Use cardboard, foam board, craft sticks, plywood, or similar. Ready-made animatronic kits are not allowed. 3D-printed parts (joints, adapters between the motor and the face part) are welcome if you have a printer, but not required.</li>
+<li><strong>Power.</strong> The Arduino is powered by USB-C from your computer or by the 9V battery. Power the motors from the power supply module, not from the Arduino pins.</li>
+<li><strong>Sound (optional).</strong> Use your computer's speaker. For example, the Arduino can print a message to the Serial Monitor when an interaction starts, and you play the recording on your computer at the same moment, or a small program on the computer plays it when it receives the message. Without sound, you can show the spoken line on the Serial Monitor (or the kit's OLED display). An optional upgrade is a DFPlayer Mini MP3 module with a microSD card and a speaker (not in the kit).</li>
+<li><strong>Autonomy.</strong> Once the program is started, the animatronic acts on its own, responding only to its sensors. No one controls it by hand.</li>
+<li><strong>Interaction.</strong> At least two interaction modes, each making the animatronic move one or more parts. For example: (1) a hand waved in front of the ultrasonic sensor makes the mouth move and say a sentence; (2) a touch on the tilt switch makes the stepper turn an ear and say another sentence. Aim for 10 to 15 seconds each.</li>
+<li><strong>Creativity.</strong> Tell a joke, play a small game, or pick randomly among pre-programmed behaviors with <code>random()</code>.</li>
+</ol>
+<h3 id="stretch-goal-send-data-over-wi-fi">Stretch goal: send data over Wi-Fi<a class="headerlink" href="#stretch-goal-send-data-over-wi-fi" title="Permanent link">&para;</a></h3>
+<p>The UNO R4 WiFi has built-in Wi-Fi. For an extra challenge, make the animatronic send data over the network. Ideas:</p>
+<ol>
+<li>Count the interactions and send the count to a free online dashboard service.</li>
+<li>Log each interaction (time, which sensor, and the sensor value) to a small program on your computer using HTTP requests.</li>
+<li>Run a tiny web server on the Arduino that shows the interaction count and the latest sensor readings on a web page.</li>
+</ol>
+<p>Use the <code>WiFiS3</code> library that comes with the UNO R4 board package. The Elegoo wiki's "Part 4: WiFi-Related Functions" lessons (Wi-Fi Connection, NTP Time, Internet of Things Wi-Fi Control System) show how to connect and send data. Keep your Wi-Fi name and password in a separate file (for example, <code>arduino_secrets.h</code>) and do not post that file publicly.</p>
+<h2 id="advice">Advice<a class="headerlink" href="#advice" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Simplicity is the key.</strong> Meeting the specifications matters more than building something perfect or sturdy.</li>
+<li><strong>Structure.</strong> Cardboard is quick to cut and change. If an idea does not work, you can rebuild fast.</li>
+<li><strong>Joints.</strong> Minimize the moving joints. A mouth with a single moving jaw (upper or lower) is enough.</li>
+<li><strong>Motors.</strong> Servos are the easiest to interface. Steppers move precisely. DC motors are good for continuous movement.</li>
+<li><strong>Sensors.</strong> Use sensors that are robust to the room: contact (the tilt switch on a nose or cheek), range (ultrasonic above the mouth or between the eyebrows), or motion (PIR). Light sensors depend on the room lighting.</li>
+<li><strong>Work ahead.</strong> Expect the build and integration to take several hours each, and expect failures: a burnt motor, a failed sensor, a broken structure, or a plan that does not work. Find out early.</li>
+<li><strong>Pins.</strong> A single Arduino has a limited number of pins. Count what you need (mouth servo, second actuator and its driver, two sensors, LEDs) before you start wiring.</li>
+</ol>
+<h2 id="plan">Plan<a class="headerlink" href="#plan" title="Permanent link">&para;</a></h2>
+<p><strong>Week 1: Design and parts working</strong></p>
+<ol>
+<li>Search the internet for three existing animatronics (at least two do-it-yourself) and note, for each, what it does, how the structure is made, which sensors and motors it uses, and how each motor is linked to the part it moves. Instructables, the Arduino blog, and a search for "audio-animatronics" are good starting places.</li>
+<li>Decide: which personality, what the interaction is, what it says, which parts move and with which motor, which sensors trigger it, how the face is fixed to the structure, and how it is powered.</li>
+<li>Build the supporting structure with unpowered joints.</li>
+<li>Program each motor and each sensor separately on the breadboard.</li>
+</ol>
+<p><strong>Week 2: Integration and demonstration</strong></p>
+<ol>
+<li>Attach the motors and sensors to the structure, and program the sensors to trigger the motion.</li>
+<li>Add the sound (optional) and the second interaction mode.</li>
+<li>Test, fix, and record a demonstration video (landscape orientation) showing both interaction modes.</li>
+<li>Optionally, write the report below.</li>
+</ol>
+<h2 id="report-optional">Report (optional)<a class="headerlink" href="#report-optional" title="Permanent link">&para;</a></h2>
+<p>The report is optional, but it is a good way to document your work for others and for your portfolio. If you write one, make it a short report (a web page, a document, or a public <a href="https://www.instructables.com/">Instructable</a> under Circuits, channel Arduino) that includes:</p>
+<ol>
+<li><strong>Title</strong> that is short and informative.</li>
+<li><strong>Introduction</strong>: four or five sentences on what it does and which parts it uses.</li>
+<li><strong>Supplies</strong>: an itemized table with description and quantity. Kit items are fine; for scrap items such as cardboard, say so.</li>
+<li><strong>Steps</strong>: the supporting structure, the joint design, the actuators, the sensors, the programming (describe the algorithm, do not paste the code; link to code on GitHub if you like), and the final product with a photo and a link to the demonstration video.</li>
+<li><strong>Lessons learned</strong>: two or three lessons, including mistakes, and two or three suggestions for improving the animatronic.</li>
+</ol>
+<h2 id="submission">Submission<a class="headerlink" href="#submission" title="Permanent link">&para;</a></h2>
+<p>Email your demonstration video to pranav@uic.edu. If you wrote the optional report, include its link.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "toc.follow"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

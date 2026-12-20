@@ -1,0 +1,20 @@
+/* Move the table-of-contents sidebar to the left, as in the other course sites. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--secondary {
+    order: -1;
+  }
+  /* Pages are reached from the top tabs, so hide the left navigation sidebar. */
+  .md-sidebar--primary {
+    display: none;
+  }
+}
+
+/* Light yellow top bar (#fff59d) with dark text/icons for contrast. */
+:root,
+[data-md-color-primary] {
+  --md-primary-fg-color: #fff59d;
+  --md-primary-fg-color--light: #fff9c4;
+  --md-primary-fg-color--dark: #fdd835;
+  --md-primary-bg-color: #1a1a1a;
+  --md-primary-bg-color--light: rgba(26, 26, 26, 0.7);
+}
